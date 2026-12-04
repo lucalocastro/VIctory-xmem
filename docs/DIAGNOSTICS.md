@@ -72,9 +72,12 @@ resolution for native comparisons.
 
 ### Test CPU-aware RAM-to-VRAM promotion
 
-This experimental branch builds on [#303](https://github.com/lobomfz/VIctory-xmem/pull/303).
 When eligible pages outnumber available promotion slots, the alternative gives
-less weight to pages recently touched or read back by the CPU. The question is
+less weight to pages recently touched or read back by the CPU. The trial
+subtracts 4 heat points for an access less than 1 s ago, 2 from 1 to under
+2.5 s, and 1 from 2.5 to under 5 s. From 5 s onward the penalty is zero.
+These weights are hypotheses for the shadow run and have not been fitted to
+hardware measurements. The question is
 whether this avoids transfers that the page mover soon reverses and whether
 that helps frame time on your system.
 
@@ -88,7 +91,7 @@ PROFILE=diag ./build.sh
 export EXE="$PWD/target/x86_64-pc-windows-msvc/diag/victory.exe"
 ```
 
-For the high-pressure follow-up to #303, choose a scene or adapter where the
+For the pressure test, choose a scene or adapter where the
 residency log shows pages waiting for room. Record `card_mb_for_title` and the
 waiting count. This revision uses a fixed host reserve.
 
@@ -113,7 +116,10 @@ tracks successful hot-page promotions in two groups. Divide `deferred_quick` by
 Divide `kept_quick` by `kept_promoted` for pages both policies chose. A quick
 return is a successful CPU-triggered demotion within two seconds of promotion.
 The cumulative counters include only completed two-second windows. A zero
-denominator means no sample for that group. A higher deferred rate suggests
+denominator means no sample for that group. Report the shared selections as
+“`kept_quick` of `kept_promoted` returned to RAM within 2 s” and include the
+percentage when the denominator is positive. Use the final cumulative line
+from each run. A higher deferred rate suggests
 the ranking identifies short-lived promotions. The benefit of the pages that
 would take their place requires a run with ranking enabled.
 

@@ -114,6 +114,16 @@ VICTORY_PAGE_MOVE_MB=32
 # Adjust the paging budget using migration time and present intervals.
 VICTORY_PAGE_ADAPTIVE=
 
+# Count physical-page CPU and GPU access hints in a diagnostics build.
+# choices: 0|1
+# label: Physical page access counters
+VICTORY_POOL_ACCESS=0
+
+# Compare both promotion orders in shadow mode, or apply the ranking with 1.
+# choices: 0|shadow|1
+# label: CPU-aware promotion ranking
+VICTORY_POOL_ACCESS_RANK=
+
 # Drain occupied texture blocks under VRAM pressure.
 VICTORY_POOL_MOVE=
 
